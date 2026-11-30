@@ -46,3 +46,14 @@ to test if cuda gpu is working:
 ```bash
 python -c "import torch; print('cuda:', torch.cuda.is_available(), '| gpu:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'not available')"
 ```
+
+## generate and listen to kicks
+
+first train the model in `kicks.ipynb` so that a checkpoint exists in `runs/kick_wgan/`. then, from the project folder, activate the python environment and start the local app:
+
+```bash
+source ~/pytorch-env/bin/activate
+python kick_app.py
+```
+
+open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser. click **generate kick** to create and play a new sample. use **download wav** to save it. the app loads the latest checkpoint when it starts; restart the app after training a newer checkpoint. stop the server with `ctrl+c`.
