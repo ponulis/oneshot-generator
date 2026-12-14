@@ -12,10 +12,11 @@ from torch.nn import functional as F
 
 ROOT = Path(__file__).resolve().parent
 CHECKPOINT_DIR = ROOT / "runs" / "kick_wgan"
+PRETRAINED_CHECKPOINT = ROOT / "pretrained" / "kick_generator.pt"
 INDEX_FILE = ROOT / "index.html"
 SAMPLE_RATE = 16000
 Z_DIM = 100
-D = 32
+D = 64
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODEL_LOCK = threading.Lock()
 
@@ -57,11 +58,14 @@ class Generator(nn.Module):
 
 def latest_checkpoint():
     checkpoints = list(CHECKPOINT_DIR.glob("ckpt_*.pt"))
-    if not checkpoints:
-        raise FileNotFoundError(
-            f"No checkpoints found in {CHECKPOINT_DIR}. Train the model first."
-        )
-    return max(checkpoints, key=lambda path: path.stat().st_mtime)
+    if checkpoints:
+        return max(checkpoints, key=lambda path: path.stat().st_mtime)
+    if PRETRAINED_CHECKPOINT.is_file():
+        return PRETRAINED_CHECKPOINT
+    raise FileNotFoundError(
+        f"No training checkpoints found in {CHECKPOINT_DIR} and no pretrained "
+        f"weights found at {PRETRAINED_CHECKPOINT}."
+    )
 
 
 def load_generator():
@@ -69,8 +73,12 @@ def load_generator():
     checkpoint = torch.load(
         checkpoint_path, map_location=DEVICE, weights_only=True
     )
-    generator = Generator().to(DEVICE)
-    generator.load_state_dict(checkpoint["G"])
+    generator_state = checkpoint["G"]
+    width = generator_state["fc.weight"].shape[0] // (16 * 16)
+    if width * 16 * 16 != generator_state["fc.weight"].shape[0]:
+        raise ValueError(f"Invalid generator width in checkpoint: {checkpoint_path}")
+    generator = Generator(d=width).to(DEVICE)
+    generator.load_state_dict(generator_state)
     generator.eval()
     return generator, checkpoint_path
 

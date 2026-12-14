@@ -15,3 +15,5 @@ env/
 # Local/editor files
 .vscode/
 .DS_Store
+
+*.zip

@@ -49,7 +49,7 @@ python -c "import torch; print('cuda:', torch.cuda.is_available(), '| gpu:', tor
 
 ## generate and listen to kicks
 
-first train the model in `kicks.ipynb` so that a checkpoint exists in `runs/kick_wgan/`. then, from the project folder, activate the python environment and start the local app:
+the repository includes pretrained generator weights in `pretrained/kick_generator.pt`, so you can run the app without training or a cuda gpu. from the project folder, activate the python environment and start the app:
 
 ```bash
 source ~/pytorch-env/bin/activate
@@ -57,3 +57,5 @@ python kick_app.py
 ```
 
 open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser. click **generate kick** to create and play a new sample. use **download wav** to save it. the app loads the latest checkpoint when it starts; restart the app after training a newer checkpoint. stop the server with `ctrl+c`.
+
+the app uses the bundled pretrained model when there are no checkpoints in `runs/kick_wgan/`. if you train your own model, its latest checkpoint in that folder is used instead. audio generation runs on cuda when available and otherwise falls back to cpu.
